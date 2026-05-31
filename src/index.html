@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>rabbit-garden</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        
+        #gameContainer {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        #gameCanvas {
+            border: 4px solid #ff69b4;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        #gameInfo {
+            color: white;
+            font-size: 18px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            min-width: 250px;
+        }
+        
+        #gameInfo p {
+            margin: 10px 0;
+        }
+        
+        #score {
+            font-weight: bold;
+            color: #ffd700;
+            font-size: 20px;
+        }
+        
+        #exitFullscreenBtn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            cursor: pointer;
+            z-index: 10000;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            font-weight: bold;
+        }
+        
+        #exitFullscreenBtn:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: scale(1.05);
+        }
+
+        #stopGameBtn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 16px auto 0;
+            width: 100px;
+            height: 100px;
+            padding: 0;
+            font-size: 13px;
+            line-height: 1.2;
+            border-radius: 50%;
+            border: none;
+            background: #ef9a9a;
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        #stopGameBtn:disabled {
+            background: #ef9a9a;
+            color: rgba(255, 255, 255, 0.8);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        #homeBtn {
+            display: none;
+            position: fixed;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 52px;
+            padding: 0;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.92);
+            color: #333;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            z-index: 10001;
+        }
+
+        #homeBtn svg {
+            width: 26px;
+            height: 26px;
+            display: block;
+        }
+
+        #homeBtn:hover {
+            background: rgba(255, 255, 255, 1);
+        }
+
+        #difficultyButtons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .difficultyBtn {
+            flex: 1 1 calc(50% - 4px);
+            min-width: 0;
+            padding: 10px 4px;
+            font-size: 13px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            background: rgba(255, 255, 255, 0.25);
+            color: rgba(255, 255, 255, 0.85);
+            cursor: pointer;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            font-weight: bold;
+            transition: background 0.15s, transform 0.15s, border-color 0.15s;
+        }
+
+        .difficultyBtn:hover {
+            transform: scale(1.04);
+        }
+
+        .difficultyBtn.active[data-difficulty="easy"] {
+            background: #66bb6a;
+            border-color: #2e7d32;
+            color: white;
+            box-shadow: 0 3px 10px rgba(46, 125, 50, 0.45);
+        }
+
+        .difficultyBtn.active[data-difficulty="medium"] {
+            background: #ffb74d;
+            border-color: #ef6c00;
+            color: white;
+            box-shadow: 0 3px 10px rgba(239, 108, 0, 0.45);
+        }
+
+        .difficultyBtn.active[data-difficulty="hard"] {
+            background: #ef5350;
+            border-color: #c62828;
+            color: white;
+            box-shadow: 0 3px 10px rgba(198, 40, 40, 0.45);
+        }
+
+        .difficultyBtn.active[data-difficulty="extrahard"] {
+            background: #7b1fa2;
+            border-color: #4a148c;
+            color: white;
+            box-shadow: 0 3px 10px rgba(74, 20, 140, 0.45);
+        }
+
+        #birthdaySelector {
+            margin-bottom: 16px;
+        }
+
+        #birthdaySelector label {
+            color: white;
+            font-size: 15px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        #birthdayInput {
+            width: 100%;
+            padding: 8px;
+            font-size: 14px;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 215, 0, 0.6);
+            background: rgba(255, 255, 255, 0.9);
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            box-sizing: border-box;
+        }
+
+        #birthdayHint {
+            font-size: 12px;
+            margin: 6px 0 0;
+            color: #ffe082;
+            line-height: 1.3;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer" style="position: relative;">
+        <button id="exitFullscreenBtn" style="display: none;">❌ Exit Fullscreen</button>
+        <button id="homeBtn" type="button" aria-label="Home">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8h5z"/>
+            </svg>
+        </button>
+        <div style="position: relative;">
+            <h1 id="gameTitle" style="color: white; text-align: center; margin-bottom: 10px; font-size: 24px;">rabbit-garden</h1>
+            <div id="canvasWrapper" style="position: relative; display: inline-block;">
+                <canvas id="gameCanvas" width="800" height="600"></canvas>
+            </div>
+        </div>
+        <div id="gameInfo">
+            <div id="themeSelector" style="margin-bottom: 20px;">
+                <label for="themeSelect" style="color: white; font-size: 16px; margin-right: 10px;">🎨 Choose Theme:</label>
+                <select id="themeSelect" style="padding: 8px; font-size: 14px; border-radius: 5px; border: none; background: rgba(255,255,255,0.9);">
+                    <option value="kawaii">✨ Kawaii Garden 🐰🌸</option>
+                    <option value="christmas">🎄 Hoopy Christmas ❄️</option>
+                    <option value="spring">🌸 Hoppy Spring 🦋</option>
+                    <option value="summer">🏖️ Hoppy Summer ☀️</option>
+                    <option value="autumn">🍂 Hoppy Autumn 🍁</option>
+                    <option value="halloween">🎃 Hoppy Halloween 🦇</option>
+                    <option value="valentine">💕 Hoppy Valentine 💌</option>
+                    <option value="princess">👑 Princess Mode 👗✨</option>
+                    <option value="birthday">🎂 Hoppy Birthday 🎈</option>
+                    <option value="kidsday">🧸 Hoppy Kids Day ⚽</option>
+                    <option value="mothersday">💐 Hoppy Mother's Day 💗</option>
+                </select>
+            </div>
+            <div id="birthdaySelector">
+                <label for="birthdayInput">🎂 Your Birthday:</label>
+                <input type="date" id="birthdayInput">
+                <p id="birthdayHint">Enter your birthday to unlock the birthday theme on your special day! 🎉</p>
+            </div>
+            <button id="fullscreenBtn" style="margin-bottom: 20px; padding: 8px 15px; font-size: 14px; border-radius: 5px; border: none; background: rgba(255,255,255,0.9); cursor: pointer; width: 100%;">
+                🎮 Fullscreen
+            </button>
+            <p id="scoreText">⭐ Carrots Eaten: <span id="score">0</span> ⭐</p>
+            <p id="moveText">🌿 Move with WASD Keys</p>
+            <p id="actionText">🥕 Walk near carrots to eat them!</p>
+            <p id="goalText">🌱 Find all fresh carrots!</p>
+            <p id="dangerText">⚠️ Don't eat rotten carrots or carrots with bugs! 🐛</p>
+            <div id="difficultySelector" style="margin-bottom: 16px;">
+                <div id="difficultyButtons">
+                    <button type="button" class="difficultyBtn" data-difficulty="easy">😊 Easy</button>
+                    <button type="button" class="difficultyBtn active" data-difficulty="medium">🙂 Medium</button>
+                    <button type="button" class="difficultyBtn" data-difficulty="hard">😈 Hard</button>
+                    <button type="button" class="difficultyBtn" data-difficulty="extrahard">🌪️ Extra Hard</button>
+                </div>
+            </div>
+            <button id="stopGameBtn" type="button" disabled>Stop<br>game</button>
+        </div>
+    </div>
+</body>
+</html>
